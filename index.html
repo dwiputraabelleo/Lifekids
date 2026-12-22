@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Katalog Alat Peraga LifeKids</title>
+  <meta name="description" content="Cari kode dan judul alat peraga LifeKids: Gambar Flanel, Gambar Peraga, dan Gambar Print.">
+  <meta name="theme-color" content="#24467f">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <div id="adminBar" class="admin-bar" hidden>
+    <div class="admin-bar__inner">
+      <span class="admin-bar__label"><strong>Mode Edit</strong> <span id="draftInfo"></span></span>
+      <div class="admin-bar__actions">
+        <button type="button" class="btn btn--light" id="btnAdd">+ Tambah</button>
+        <button type="button" class="btn btn--accent" id="btnExport">Unduh untuk publikasi</button>
+        <button type="button" class="btn btn--ghost" id="btnDiscard">Batalkan perubahan</button>
+        <button type="button" class="btn btn--ghost" id="btnLogout">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="board">
+    <div class="wrap board__inner">
+      <div class="board__text">
+        <h1 id="siteTitle">Katalog Alat Peraga LifeKids</h1>
+        <p id="siteSubtitle" class="board__sub">Cari kode dan judul alat peraga untuk kelas</p>
+      </div>
+      <svg class="board__felt" viewBox="0 0 260 96" aria-hidden="true">
+        <g class="felt-piece">
+          <path d="M20 88a58 58 0 0 1 116 0h-16a42 42 0 0 0-84 0z" fill="#e5484d"/>
+          <path d="M36 88a42 42 0 0 1 84 0h-14a28 28 0 0 0-56 0z" fill="#f5c542"/>
+          <path d="M50 88a28 28 0 0 1 56 0H92a14 14 0 0 0-28 0z" fill="#3a8d5c"/>
+          <path d="M20 88a58 58 0 0 1 116 0M36 88a42 42 0 0 1 84 0M50 88a28 28 0 0 1 56 0" fill="none" class="stitch"/>
+        </g>
+        <g class="felt-piece" transform="rotate(-8 200 40)">
+          <path d="M200 10l8.8 17.8 19.7 2.9-14.3 13.9 3.4 19.6L200 55l-17.6 9.2 3.4-19.6-14.3-13.9 19.7-2.9z" fill="#f5c542"/>
+          <path d="M200 17l6.6 13.4 14.8 2.1-10.7 10.4 2.5 14.7L200 50.7l-13.2 6.9 2.5-14.7-10.7-10.4 14.8-2.1z" fill="none" class="stitch"/>
+        </g>
+        <g class="felt-piece">
+          <circle cx="160" cy="78" r="11" fill="#fff"/>
+          <circle cx="176" cy="74" r="14" fill="#fff"/>
+          <circle cx="193" cy="80" r="10" fill="#fff"/>
+          <rect x="150" y="78" width="54" height="12" rx="6" fill="#fff"/>
+        </g>
+      </svg>
+    </div>
+  </header>
+
+  <div class="sticky">
+    <div class="wrap">
+      <label class="search" for="q">
+        <svg class="search__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3Zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11Z"/></svg>
+        <input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Ketik kode (H 006) atau judul (Menara Babel)" aria-label="Cari kode atau judul">
+        <button type="button" id="clearQ" class="search__clear" aria-label="Hapus pencarian" hidden>&times;</button>
+      </label>
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Kategori"></nav>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <p class="result-info" id="resultInfo" aria-live="polite"></p>
+    <ul class="list" id="list"></ul>
+    <div class="empty" id="empty" hidden>
+      <p class="empty__title">Belum ketemu</p>
+      <p>Coba kata lain atau sebagian judulnya saja, misalnya “nuh”. Pastikan juga kategori yang dipilih benar.</p>
+    </div>
+  </main>
+
+  <footer class="footer wrap">
+    <span id="updatedInfo"></span>
+    <button type="button" class="link-btn" id="btnLogin">Mode Edit</button>
+  </footer>
+
+  <!-- Detail -->
+  <dialog id="detailDlg" class="dlg">
+    <form method="dialog" class="dlg__close-form"><button class="dlg__x" aria-label="Tutup">&times;</button></form>
+    <div id="detailBody"></div>
+  </dialog>
+
+  <!-- PIN -->
+  <dialog id="pinDlg" class="dlg dlg--small">
+    <form id="pinForm" class="form">
+      <h2>Masuk Mode Edit</h2>
+      <label>PIN admin
+        <input id="pinInput" type="password" inputmode="text" autocomplete="current-password" required>
+      </label>
+      <p class="form__error" id="pinError" hidden>PIN salah.</p>
+      <div class="form__actions">
+        <button type="button" class="btn btn--ghost-dark" data-close>Batal</button>
+        <button type="submit" class="btn btn--primary">Masuk</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Edit -->
+  <dialog id="editDlg" class="dlg">
+    <form id="editForm" class="form">
+      <h2 id="editTitle">Edit alat peraga</h2>
+      <label>Kategori
+        <select id="fKategori" required></select>
+      </label>
+      <label>Kode
+        <input id="fKode" required placeholder="mis. H 120">
+      </label>
+      <label>Judul
+        <input id="fJudul" required placeholder="mis. Menara Babel">
+      </label>
+      <div class="form__img">
+        <span class="form__label">Gambar</span>
+        <div class="form__img-row">
+          <div class="form__preview" id="fPreview"></div>
+          <div class="form__img-actions">
+            <label class="btn btn--light-dark file-btn">Pilih gambar
+              <input id="fGambar" type="file" accept="image/*">
+            </label>
+            <button type="button" class="btn btn--ghost-dark" id="fHapusGambar">Hapus gambar</button>
+            <small>Gambar otomatis dikecilkan dan dikompres.</small>
+          </div>
+        </div>
+      </div>
+      <p class="form__error" id="editError" hidden></p>
+      <div class="form__actions form__actions--split">
+        <button type="button" class="btn btn--danger" id="btnDelete">Hapus item</button>
+        <span>
+          <button type="button" class="btn btn--ghost-dark" data-close>Batal</button>
+          <button type="submit" class="btn btn--primary">Simpan</button>
+        </span>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Publikasi -->
+  <dialog id="exportDlg" class="dlg dlg--small">
+    <div class="form">
+      <h2>Publikasikan perubahan</h2>
+      <p id="exportText"></p>
+      <ol class="steps">
+        <li>Ekstrak file ZIP yang terunduh.</li>
+        <li>Salin isinya ke folder repo (timpa <code>data/data.js</code>, tambahkan file di <code>images/</code>).</li>
+        <li>Commit dan push ke git. Website diperbarui untuk semua guru.</li>
+      </ol>
+      <p class="muted">Tanpa git di komputer: buka repo di GitHub, masuk ke folder <code>data</code> lalu <em>Add file &rarr; Upload files</em>, dan lakukan hal yang sama untuk folder <code>images</code>.</p>
+      <div class="form__actions">
+        <button type="button" class="btn btn--ghost-dark" data-close>Tutup</button>
+      </div>
+    </div>
+  </dialog>
+
+  <button type="button" id="toTop" class="to-top" aria-label="Kembali ke atas" hidden>&uarr;</button>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="config.js"></script>
+  <script src="data/data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
